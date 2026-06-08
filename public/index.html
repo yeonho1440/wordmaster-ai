@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordMaster AI</title>
+    <script src="quiz-data.js"></script>
+    <style>
+        /* 1. 디자인 시스템 & 모던 테크노 테마 변수 */
+        :root {
+            --bg-color: #F6F8FD;
+            --main-purple: #4C3BCF;
+            --main-blue: #2A629A;
+            --text-dark: #1E2022;
+            --text-muted: #676D7D;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.35);
+            --correct-green: #10B981;
+            --wrong-red: #EF4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            scroll-behavior: smooth;
+        }
+
+        .bg-glow-1 {
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(121, 115, 255, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+            filter: blur(80px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bg-glow-2 {
+            position: fixed;
+            bottom: -10%;
+            right: -10%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(42, 98, 154, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+            filter: blur(90px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 60px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--main-purple), var(--main-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 45px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .content-container {
+            position: relative;
+            padding-top: 120px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .hero-section {
+            text-align: center;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-section h1 {
+            font-size: 88px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--main-purple), var(--main-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-section p {
+            font-size: 22px;
+            color: var(--text-muted);
+            margin-bottom: 50px;
+        }
+
+        .btn-start {
+            padding: 18px 45px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, var(--main-purple), #6B5BFF);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(76, 59, 207, 0.3);
+        }
+
+        .sub-page {
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .live-timer-dashboard {
+            background: linear-gradient(135deg, #1E293B, #0F172A);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 24px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .live-timer-dashboard .timer-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #38BDF8;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .live-timer-dashboard .timer-clock {
+            font-size: 36px;
+            font-weight: 900;
+            font-family: 'Courier New', Courier, monospace;
+            color: #FFFFFF;
+            letter-spacing: 0.5px;
+        }
+
+        .live-timer-dashboard .timer-notice {
+            font-size: 13px;
+            color: #94A3B8;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .guide-card {
+            background: #fff;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.02);
+            margin-bottom: 25px;
+            border: 1px solid #EFEFFA;
+        }
+
+        .guide-card h3 {
+            font-size: 20px;
+            color: var(--main-purple);
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .guide-card p {
+            font-size: 15.5px;
+            color: #334155;
+            line-height: 1.8;
+        }
+
+        .info-badge-list {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .info-badge {
+            padding: 6px 14px;
+            background: #F1F5F9;
+            border-radius: 30px;
+            font-size: 13.5px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .score-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 35px 25px;
+            border: 1px solid #EFEFFA;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--main-purple);
+        }
+
+        .score-card.blue::before {
+            background: var(--main-blue);
+        }
+
+        .score-card.dark::before {
+            background: var(--text-dark);
+        }
+
+        .score-tag {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--main-purple);
+            margin-bottom: 15px;
+        }
+
+        .score-card.blue .score-tag {
+            color: var(--main-blue);
+        }
+
+        .score-card.dark .score-tag {
+            color: var(--text-dark);
+        }
+
+        .score-card ul {
+            list-style: none;
+            padding-left: 15px;
+        }
+
+        .score-card ul li {
+            font-size: 14.5px;
+            color: #475569;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .selection-box {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-select-type {
+            flex: 1;
+            max-width: 380px;
+            padding: 40px 30px;
+            font-size: 22px;
+            font-weight: 800;
+            border: 1px solid #E2E8F0;
+            border-radius: 24px;
+            cursor: pointer;
+            background: #fff;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01);
+            transition: all 0.3s ease;
+            color: #1E293B;
+        }
+
+        .btn-select-type:hover {
+            border-color: var(--main-purple);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(76, 59, 207, 0.08);
+        }
+
+        .btn-select-type span {
+            display: block;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .lc-audio-player-card {
+            background: linear-gradient(135deg, #1E293B, #0F172A);
+            padding: 24px 30px;
+            border-radius: 20px;
+            color: #fff;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .audio-ctrl-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--main-purple);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .player-info-track {
+            flex: 1;
+        }
+
+        .progress-timeline-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .progress-bar-slider {
+            flex: 1;
+            height: 6px;
+            background: #334155;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill-active {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--main-purple), #38BDF8);
+            border-radius: 10px;
+        }
+
+        .time-stamp-lbl {
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .quiz-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 28px;
+            border: 1px solid #EFEFFA;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+            margin-top: 40px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .quiz-item {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px dashed #E2E8F0;
+        }
+
+        .quiz-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            letter-spacing: -0.3px;
+        }
+
+        .badge-lc {
+            background: #E0F2FE;
+            color: #0369A1;
+            border: 1px solid #BAE6FD;
+        }
+
+        .badge-rc {
+            background: #F3E8FF;
+            color: #6B21A8;
+            border: 1px solid #E9D5FF;
+        }
+
+        .quiz-question {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1E293B;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .explanation-box {
+            display: none;
+            background: #FFF;
+            border-radius: 16px;
+            padding: 20px 0;
+            margin-top: 25px;
+        }
+
+        .exp-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1E2022;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        .exp-text-content {
+            font-size: 15px;
+            color: #4A4A4A;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        .vocab-item-line {
+            font-size: 15px;
+            color: #222;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .vocab-item-line strong {
+            font-weight: 700;
+            display: inline-block;
+            width: 110px;
+            color: #000;
+        }
+
+        .difficulty-stars {
+            font-size: 15px;
+            color: #222;
+            font-weight: bold;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stars-gold {
+            color: #CBD5E1;
+            font-size: 14px;
+            margin-left: 4px;
+        }
+
+        .stars-gold span.active {
+            color: #F59E0B;
+        }
+
+        .result-score-box {
+            text-align: center;
+            background: linear-gradient(135deg, #4C3BCF, #2A629A);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn-action-quiz {
+            width: 100%;
+            padding: 16px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            margin-top: 10px;
+        }
+
+        .btn-submit {
+            background: var(--text-dark);
+            color: white;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .tab-menu {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 10px 25px;
+            border: 1px solid var(--main-purple);
+            border-radius: 20px;
+            background: white;
+            color: var(--main-purple);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--main-purple);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 15px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        /* 전체 배경 설정 */
+        body {
+            background-color: #f4f7fb;
+            background-repeat: repeat;
+            background-size: 50px;
+        }
+
+        /* 카드를 Flexbox로 만들어 항목들을 가로로 배치 */
+        .exam-card {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* 카드 왼쪽 회차 번호 */
+        .card-no {
+            font-weight: bold;
+            color: #4a90e2;
+            width: 15%;
+            /* 왼쪽 공간을 적절히 차지 */
+        }
+
+        /* 데이터가 들어가는 오른쪽 영역 (여기서 오른쪽 여백을 채웁니다) */
+        .card-info {
+            display: flex;
+            width: 85%;
+            /* 나머지 공간을 꽉 채움 */
+            justify-content: space-between;
+            /* 항목 사이를 균등하게 벌림 */
+            align-items: center;
+        }
+
+        /* 각각의 항목(시험일, 발표일, 접수기간) */
+        .card-info p {
+            margin: 0;
+            font-size: 14px;
+            flex: 1;
+            /* 모든 항목이 동일한 비율로 공간을 가짐 */
+            text-align: center;
+            /* 가운데 정렬로 예쁘게 */
+        }
+
+        .page-title {
+            margin-bottom: 30px;
+            /* 제목 아래 여백 추가 */
+            text-align: center;
+        }
+
+        .tab-menu {
+            margin-bottom: 40px;
+            /* 버튼 그룹 아래(본문과의) 여백 추가 */
+            text-decoration: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <header>
+        <div class="logo" onclick="goHome()">WordMaster AI</div>
+        <nav>
+            <ul>
+                <li><a onclick="showPage('guide')">토익 길라잡이</a></li>
+                <li><a onclick="showPage('strategy')">맞춤 전략</a></li>
+                <li><a onclick="showPage('exam')">토익 무료학습</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="content-container" id="display-area">
+        <div class="hero-section" id="hero-view">
+            <h1>WordMaster AI</h1>
+            <p>AI와 함께 완성하는 나의 토익 합격 로드맵</p>
+            <button class="btn-start" onclick="showPage('guide')">시작하기</button>
+        </div>
+    </div>
+
+    <audio id="toeic-audio-engine" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"
+        preload="auto"></audio>
+
+    <script>
+        const displayArea = document.getElementById('display-area');
+        const heroHTML = displayArea.innerHTML;
+        let clockInterval = null;
+
+        function goHome() { clearInterval(clockInterval); displayArea.innerHTML = heroHTML; stopAudio(); }
+
+        let currentActiveQuiz = [];
+        let currentTypeLabel = "";
+
+        function getDailyQuestions(arrayPool, count = 5) {
+            const todayStr = new Date().toLocaleDateString('ko-KR');
+            let seed = 0;
+            for (let i = 0; i < todayStr.length; i++) { seed += todayStr.charCodeAt(i); }
+            function random() { let x = Math.sin(seed++) * 10000; return x - Math.floor(x); }
+            let shuffled = Array.from(arrayPool);
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, Math.min(count, shuffled.length));
+        }
+
+        function initLiveClock() {
+            const clockEl = document.getElementById('live-clock-display');
+            if (!clockEl) return;
+            function updateTime() {
+                const now = new Date();
+                const yy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const hh = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
+                clockEl.innerText = `${yy}년 ${mm}월 ${dd}일 ${hh}시 ${min}분 ${ss}초`;
+            }
+            updateTime();
+            clearInterval(clockInterval);
+            clockInterval = setInterval(updateTime, 1000);
+        }
+        // 1. 날짜와 상관없이 완전 무작위로 5문제를 뽑아주는 함수
+        function getRandomQuestions(arrayPool, count = 5) {
+            let shuffled = Array.from(arrayPool);
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, Math.min(count, shuffled.length));
+        }
+
+        // 2. 새로 만든 버튼을 눌렀을 때 퀴즈를 무한 동력으로 시작해 주는 함수
+        function startRandomQuiz(type) {
+            let pool = [];
+            if (type === 'LC') {
+                pool = typeof dbLC !== 'undefined' ? dbLC : [];
+            } else if (type === 'RC') {
+                pool = typeof dbRC_All !== 'undefined' ? dbRC_All : (typeof dbRC_part56 !== 'undefined' ? dbRC_part56 : []);
+            }
+
+            if (pool.length === 0) {
+                alert("문제 데이터를 불러올 수 없습니다.");
+                return;
+            }
+
+            // 날짜 기준이 아닌 완전 랜덤 함수 호출
+            currentActiveQuiz = getRandomQuestions(pool, 5);
+            currentTypeLabel = type === 'LC' ? "[LC] 무작위 훈련" : "[RC] 무작위 훈련";
+
+            // 기존에 만들어두신 퀴즈 화면 시작 함수 호출 (기존 소스코드에 있는 함수명에 맞게 적용)
+            if (typeof loadQuestion === 'function') {
+                currentQuestionIndex = 0; // 퀴즈 인덱스 초기화
+                loadQuestion();
+            } else if (typeof startQuizDirectly === 'function') {
+                startQuizDirectly();
+            }
+        }
+
+        function showPage(menu) {
+            stopAudio();
+            clearInterval(clockInterval);
+            if (menu === 'guide') {
+                displayArea.innerHTML = `
+            <div class="sub-page">
+                <h2 class="page-title">📖 토익 길라잡이</h2>
+                
+                <div class="tab-menu">
+                    <button class="tab-btn active" onclick="openTab(event, 'tab1')">토익개요</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab2')">시험구성</button>
+                    <button class="tab-btn" onclick="openTab(event, 'tab3')">일정/접수안내</button>
+                </div>
+
+                <div id="tab1" class="tab-content active">
+    <div class="content-box">
+        <h3 style="color: #0078D7; border-left: 5px solid #0078D7; padding-left: 15px; margin-bottom: 20px;">I TOEIC이란?</h3>
+        <p style="line-height: 1.8; color: #444; margin-bottom: 15px;">
+            TOEIC은 영어가 모국어가 아닌 사람들을 대상으로 언어 본래의 기능인 커뮤니케이션 능력에 중점을 두고 일상생활 또는 국제업무 등에 필요한 실용영어 능력을 평가하는 글로벌 평가 시험이다.
+        </p>
+        <p style="line-height: 1.8; color: #444; margin-bottom: 15px;">
+            TOEIC은 1979년 미국 ETS(Educational Testing Service)에 의해 개발된 이래 전 세계 150개 국가 14,000여 개의 기관에서 승인 또는 해외파견 인원 선발 등의 목적으로 널리 활용되고 있으며 우리나라에는 1982년 도입되어 전 세계적으로 해마다 약 700만 명 이상이 응시하고 있다.
+        </p>
+        <p style="line-height: 1.8; color: #444; margin-bottom: 20px;">
+            TOEIC이 다른 영어 시험들과 구별되는 점은 TOEIC은 '지식'이 아니라 영어의 '기능과 실용성'을 측정하는데 중점을 둔다는 것이다. 다른 영어 시험들은 수험자가 학교에서 배운 문법, 어휘, 독해 등에 관한 지식을 측정하는데 반해, TOEIC은 커뮤니케이션 수단으로서의 영어 기능, 실용성을 측정 목표로 하고 있다.
+        </p>
+
+        <h3 style="color: #0078D7; border-left: 5px solid #0078D7; padding-left: 15px; margin: 30px 0 20px 0;">I TOEIC 제도 개선 사항 안내</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="background: #F8F9FA; padding: 15px; border-radius: 10px; border: 1px solid #eee;">
+                <h4 style="color: #333; margin-bottom: 8px;">📢 TOEIC 응시료 인상</h4>
+                <p style="font-size: 13px; color: #555;">TOEIC 정기시험 응시료가 2024년 6월 16일(일) 정기시험부터 현행 48,000원에서 <b>52,500원</b>으로 인상된다. (부가세 10% 포함 금액)</p>
+            </div>
+            <div style="background: #F8F9FA; padding: 15px; border-radius: 10px; border: 1px solid #eee;">
+                <h4 style="color: #333; margin-bottom: 8px;">📢 TOEIC Speaking 할인쿠폰 제공</h4>
+                <p style="font-size: 13px; color: #555;">TOEIC 정기시험 접수자(취소자 제외)에게는 TOEIC Speaking / TOEIC Writing / TOEIC S&W 중 1과목을 10,000원 할인된 금액에 응시할 수 있는 쿠폰을 제공한다.</p>
+            </div>
+            <div style="background: #F8F9FA; padding: 15px; border-radius: 10px; border: 1px solid #eee;">
+                <h4 style="color: #333; margin-bottom: 8px;">⚡ 성적 발표 기간 단축 (일요일 시험 기준)</h4>
+                <p style="font-size: 13px; color: #555;">성적 발표까지의 여러 절차를 개선하고 시스템을 강화하여 기존 시험일로부터 10일 후 발표되던 성적은 2024년 6월 16일 정기시험부터 시험 9일 후 낮 12시에 발표됩니다. (※ 토요일 시행 시험 등 일부 회차 시험 제외)</p>
+            </div>
+            <div style="background: #F8F9FA; padding: 15px; border-radius: 10px; border: 1px solid #eee;">
+                <h4 style="color: #333; margin-bottom: 8px;">⚡ 기초생활수급자 무료 응시 기회 제공 및 군인 응시자 50% 응시료 할인 적용 지속</h4>
+                <p style="font-size: 13px; color: #555;">2018년부터 시작된 기초생활수급자의 취업 지원을 위하여 연간 2회의 무료 응시 기회를 지속 제공한다. 아울러, 군인 응시자 또한 정가의 50% 할인된 가격에 응시할 수 있다.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <div id="tab2" class="tab-content">
+    <div class="content-box">
+        <h3 style="color: #0078D7; border-left: 5px solid #0078D7; padding-left: 15px; margin-bottom: 20px;">I TOEIC 시험의 구성</h3>
+        <p style="line-height: 1.8; color: #444; margin-bottom: 20px;">
+            TOEIC은 Listening Comprehension(L/C) 과 Reading Comprehension(R/C)으로 나뉘어 있으며, 각 섹션 별로 100문항씩 총 200문항으로 이루어져 있다. Listening 4 Parts, Reading 3 Parts로 구성되어 있으며, 시험시간은 Listening 45분, Reading 75분 총 120분이 주어진다. 응시자들은 별도로 주어지는 답안지의 (A), (B), (C), (D) 중 한 곳에 연필로 답을 칠하면 된다. 시험에 소요되는 시간은 대략 2시간 정도지만, 시험 전에 응시자들의 개인적인 신상이나 학력 그리고 경력 등에 관한 간단한 설문조사를 하는 답안지Orientation시간이 추가적으로 필요하다. 따라서 답안지Orientation시간부터 시험 종료까지는 약 2시간 30분 정도가 소요된다.
+        </p>
+
+        <h3 style="color: #0078D7; border-left: 5px solid #0078D7; padding-left: 15px; margin: 30px 0 20px 0;">I TOEIC 출제 유형</h3>
+        <table style="width: 100%; border-collapse: collapse; text-align: center; border: 1px solid #ddd; font-size: 14px;">
+            <thead>
+                <tr style="background-color: #f8f9fa;">
+                    <th style="padding: 12px; border: 1px solid #ddd;">구성/시간</th>
+                    <th style="padding: 12px; border: 1px solid #ddd;">영역</th>
+                    <th style="padding: 12px; border: 1px solid #ddd;">Part별 내용</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; color: #0078D7;">문항 수</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="4" style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: #d9534f;">LC (듣기)<br>45분</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Part1</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">사진묘사</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">6</td>
+                </tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">Part2</td><td style="padding: 10px; border: 1px solid #ddd;">질의응답</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">25</td></tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">Part3</td><td style="padding: 10px; border: 1px solid #ddd;">짧은 대화</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">39 (3x13)</td></tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">Part4</td><td style="padding: 10px; border: 1px solid #ddd;">설명문</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">30 (3x10)</td></tr>
+                <tr style="background-color: #f1f7fe;"><td colspan="3" style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">LC 총 합계</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">100</td></tr>
+                
+                <tr>
+                    <td rowspan="4" style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: #0078D7;">RC (읽기)<br>75분</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Part5</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">단문공란 메우기 (문법/어휘)</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">30</td>
+                </tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">Part6</td><td style="padding: 10px; border: 1px solid #ddd;">장문공란 메우기</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">16</td></tr>
+                <tr><td rowspan="2" style="padding: 10px; border: 1px solid #ddd;">Part7</td><td style="padding: 10px; border: 1px solid #ddd;">단일 지문</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">29</td></tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">복수지문</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">25</td></tr>
+                <tr style="background-color: #f1f7fe;"><td colspan="3" style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">RC 총 합계</td><td style="padding: 10px; border: 1px solid #ddd; color: #0078D7; font-weight: bold;">100</td></tr>
+            </tbody>
+        </table>
+        <div style="margin-top: 15px; padding: 15px; border: 2px solid #0078D7; text-align: center; font-weight: bold; background: #fdfdfd;">
+            총 합계(120분) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 200
+        </div>
+    </div>
+</div>
+                <div id="tab3" class="tab-content">
+    <div class="content-box">
+        <h3 style="color: #0078D7; border-left: 5px solid #0078D7; padding-left: 15px; margin-bottom: 20px;">I 토익 시험 일정</h3>
+        
+        <div style="background: #ffffff; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #eee;">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; background: #f8f9fa; padding: 20px; font-weight: bold; text-align: center; border-bottom: 2px solid #eee;">
+                <div>회차</div>
+                <div>시험일</div>
+                <div>성적발표일</div>
+                <div>인터넷 접수기간</div>
+            </div>
+            </thead>
+            <tbody>
+                <!-- 데이터 행들 -->
+                ${[
+                        { no: "제 571회", date: "26.06.16(일)", result: "26.06.24(수)", reg: "정기: 26.04.27~06.01<br>특별: 26.06.08~06.10" },
+                        { no: "제 572회", date: "26.06.29(일)", result: "26.07.08(수)", reg: "정기: 26.05.11~06.15<br>특별: 26.06.17~06.23" },
+                        { no: "제 573회", date: "26.07.12(일)", result: "26.07.21(화)", reg: "정기: 26.05.25~06.28<br>특별: 26.07.01~07.06" },
+                        { no: "제 574회", date: "26.07.26(일)", result: "26.08.04(화)", reg: "정기: 26.06.08~07.13<br>특별: 26.07.15~07.20" },
+                        { no: "제 575회", date: "26.08.09(일)", result: "26.08.18(화)", reg: "정기: 26.06.22~07.27<br>특별: 26.07.29~08.03" },
+                        { no: "제 576회", date: "26.08.23(일)", result: "26.09.01(화)", reg: "정기: 26.07.06~08.10<br>특별: 26.08.12~08.17" },
+                        { no: "제 577회", date: "26.09.20(일)", result: "26.09.29(화)", reg: "정기: 26.07.13~09.07<br>특별: 26.09.09~09.14" },
+                        { no: "제 578회", date: "26.09.28(일)", result: "26.10.06(화)", reg: "정기: 26.07.20~09.14<br>특별: 26.09.16~09.21" },
+                        { no: "제 579회", date: "26.10.20(일)", result: "26.10.29(화)", reg: "정기: 26.08.03~10.07<br>특별: 26.10.09~10.14" },
+                        { no: "제 580회", date: "26.10.11(일)", result: "26.10.20(화)", reg: "정기: 26.08.24~09.28<br>특별: 26.09.30~10.05" },
+                        { no: "제 581회", date: "26.10.31(토)", result: "26.11.10(화)", reg: "정기: 26.09.14~10.18<br>특별: 26.10.21~10.26" },
+                        { no: "제 582회", date: "26.11.15(일)", result: "26.11.24(화)", reg: "정기: 26.09.29~11.02<br>특별: 26.11.04~11.09" },
+                        { no: "제 583회", date: "26.11.29(일)", result: "26.12.08(화)", reg: "정기: 26.10.12~11.16<br>특별: 26.11.18~11.23" },
+                        { no: "제 584회", date: "26.12.13(일)", result: "26.12.22(화)", reg: "정기: 26.10.26~11.30<br>특별: 26.12.02~12.07" },
+                        { no: "제 585회", date: "26.12.27(일)", result: "27.01.06(화)", reg: "정기: 26.11.09~12.14<br>특별: 26.12.16~12.21" }
+                    ].map(item => `
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; padding: 15px; border-bottom: 1px solid #f0f0f0; align-items: center; text-align: center;">
+                    <div style="font-weight: bold; color: #333;">${item.no}</div>
+                    <div style="color: #555;">${item.date}</div>
+                    <div style="color: #555;">${item.result}</div>
+                    <div style="font-size: 12px; color: #555;">${item.reg}</div>
+                </div>
+                `).join('')}
+            </tbody>
+        </table>
+    </div>
+</div>
+            </div>
+        `;
+
+            } else if (menu === 'strategy') {
+                displayArea.innerHTML = `
+                <div class="sub-page">
+                    <h2 class="page-title">🎯 맞춤 전략</h2>
+                    <div style="display: flex; gap: 20px; justify-content: center; margin-top: 30px;">
+                        ${createStrategyCard('550+', '기초 입문', '기초 문법 체계 확립과 필수 단어 1,000개 암기에 집중하세요.', '토익 입문용 영문법 기본서, 초급 단어장')}
+                        ${createStrategyCard('750+', '중급 도약', '파트별 유형 분석과 시간 단축 훈련으로 문제 풀이 속도를 높이세요.', '유형별 파트 분석서, 기출문제집 1,000제')}
+                        ${createStrategyCard('900+', '고득점 실전', '고난도 추론 문제와 오답 패턴 분석으로 1%의 빈틈을 잡으세요.', '실전 모의고사 10회분, 고득점 비법서')}
+                    </div>
+                </div>
+            `;
+            } else if (menu === 'exam') {
+                displayArea.innerHTML = `
+                    <div class="sub-page">
+                        <div id="main-clock-wrapper" class="live-timer-dashboard">
+                            <div class="timer-label">⏰ Real-Time Toeic Calibrator Clock</div>
+                            <div class="timer-clock" id="live-clock-display">0000년 00월 00일 00시 00분 00초</div>
+                            <div class="timer-notice">자정이 지나면 새로운 기출 5문항 세트로 자동 갱신됩니다.</div>
+                        </div>
+                        <h2 class="page-title">🎯 토익 무료학습 트레이닝</h2>
+                       <div class="selection-box" style="display: flex; gap: 20px; justify-content: center; align-items: stretch;">
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <button class="btn-select-type" onclick="startQuiz('LC')" style="margin: 0; width: 100%;">
+                                    🎧 LC 파트 시작하기 <span style="font-size: 12px; font-weight: normal; opacity: 0.8;">(오늘의 추천)</span>
+                                </button>
+                                <button onclick="startRandomQuiz('LC')" title="새로운 랜덤 문제 섞기" style="width: 100%; background: #f8f9fa; border: 1px solid #ced4da; border-radius: 6px; padding: 8px 16px; cursor: pointer; font-size: 14px; font-weight: 500; color: #495057; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;" onmouseover="this.style.background='#e9ecef'; this.style.borderColor='#b0b4b8';" onmouseout="this.style.background='#f8f9fa'; this.style.borderColor='#ced4da';">
+                                    🔄 LC 문제 새로 섞기
+                                </button>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <button class="btn-select-type" onclick="startQuiz('RC')" style="margin: 0; width: 100%;">
+                                    📝 RC 파트 시작하기 <span style="font-size: 12px; font-weight: normal; opacity: 0.8;">(오늘의 추천)</span>
+                                </button>
+                                <button onclick="startRandomQuiz('RC')" title="새로운 랜덤 문제 섞기" style="width: 100%; background: #f8f9fa; border: 1px solid #ced4da; border-radius: 6px; padding: 8px 16px; cursor: pointer; font-size: 14px; font-weight: 500; color: #495057; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;" onmouseover="this.style.background='#e9ecef'; this.style.borderColor='#b0b4b8';" onmouseout="this.style.background='#f8f9fa'; this.style.borderColor='#ced4da';">
+                                    🔄 RC 문제 새로 섞기
+                                </button>
+                            </div>
+                        </div>
+                        <div id="quiz-dynamic-zone"></div>
+                    </div>
+                `;
+                initLiveClock();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        // [데이터 분리: 파일 맨 하단에 배치]
+        // 1. 데이터 객체 (가장 상단 혹은 독립적으로 배치)
+        const details = {
+            '550+': {
+                goal: "기초 문법 및 어휘력 강화",
+                strategy: ["문장 구조 분석 훈련", "기초 필수 단어 암기", "LC 파트 1, 2 기출 패턴 반복"],
+                books: [
+                    { title: "토익 스타트 LC", img: "https://image.yes24.com/goods/85028105/XL", link: "https://www.yes24.com/product/goods/85028105" },
+                    { title: "토익 스타트 RC", img: "https://image.yes24.com/goods/85028097/XL", link: "https://www.yes24.com/product/goods/85028097" },
+                    { title: "해커스 토익 보카", img: "https://image.yes24.com/goods/67362730/XL", link: "https://www.yes24.com/product/goods/67362730" },
+                    { title: "ETS 토익 기출 입문서 LC + RC", img: "https://image.yes24.com/goods/105385376/XL", link: "https://www.yes24.com/product/goods/105385376" }
+                ]
+            },
+            '750+': {
+                goal: "유형 분석 및 문제 풀이 속도 향상",
+                strategy: ["파트별 유형 공식 정리", "시간 배분 실전 훈련", "오답 노트 통한 취약점 보완"],
+                books: [
+                    { title: "해커스 1000제 1 LC", img: "https://image.yes24.com/goods/116072475/XL", link: "https://www.yes24.com/product/goods/116072475" },
+                    { title: "해커스 1000제 1 RC", img: "https://image.yes24.com/goods/116072450/XL", link: "https://www.yes24.com/product/goods/116072450" },
+                    { title: "ETS 토익 정기시험 기출문제집 1000 Vol. 5 LC", img: "https://image.yes24.com/goods/168776455/XL", link: "https://www.yes24.com/product/goods/168776455" },
+                    { title: "ETS 토익 정기시험 기출문제집 1000 Vol. 5 RC", img: "https://image.yes24.com/goods/168776448/XL", link: "https://www.yes24.com/product/goods/168776448" }
+                ]
+            },
+            '900+': {
+                goal: "고난도 추론 및 만점 목표",
+                strategy: ["패러프레이징 집중 공략", "고난도 3중 지문 정복", "논리적 추론 및 오답 소거법"],
+                books: [
+                    { title: "해커스 실전 1000제 3 LC", img: "https://image.yes24.com/goods/110244179/XL", link: "https://www.yes24.com/product/goods/110244179" },
+                    { title: "해커스 실전 1000제 3 RC", img: "https://image.yes24.com/goods/110244150/XL", link: "https://www.yes24.com/product/goods/110244150" },
+                    { title: "한 권으로 끝내는 해커스 토익 900+", img: "https://image.yes24.com/goods/147348391/XL", link: "https://www.yes24.com/product/goods/147348391" },
+                    { title: "시원스쿨 실전토익 900+", img: "https://image.yes24.com/goods/127094642/XL", link: "https://www.yes24.com/product/goods/127094642" }
+                ]
+            }
+        };
+
+        // 2. 상세 페이지 생성 함수 (디자인 수정 완료)
+        function showStrategyDetail(score) {
+            const data = details[score];
+
+            // 책 카드 생성 HTML
+            const bookList = data.books.map(book => `
+                <a href="${book.link}" target="_blank" style="text-decoration: none; color: #333; width: 23%; flex-shrink: 0;">
+                    <div style="border: 1px solid #e1e1e1; padding: 15px; border-radius: 12px; text-align: center; background: #fff; height: 260px;">
+                        <img src="${book.img}" alt="${book.title}" style="width: 100%; height: 180px; object-fit: contain; margin-bottom: 10px;">
+                        <p style="font-size: 0.85rem; font-weight: 600; line-height: 1.3;">${book.title}</p>
+                    </div>
+                </a>
+            `).join('');
+
+            // 메인 영역 렌더링
+            displayArea.innerHTML = `
+                <div style="max-width: 900px; margin: 40px auto; padding: 30px; background: #fff; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+                    <button onclick="showPage('strategy')" style="margin-bottom: 20px; padding: 8px 16px; cursor: pointer; border: none; border-radius: 6px; background: #f0f0f0;">⬅️ 목록으로</button>
+                    <h2 style="color: #2c3e50; margin-bottom: 20px;">🎯 ${score} ${data.goal}</h2>
+                    <div style="background: #fdfdfd; padding: 20px; border-left: 4px solid #3498db; margin-bottom: 30px;">
+                        <h4 style="margin-top: 0;">💡 집중 학습 전략</h4>
+                        <ul style="margin: 10px 0 0 0; padding-left: 20px; line-height: 2;">
+                            ${data.strategy.map(s => `<li>${s}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <h4>📚 추천 교재 (클릭 시 구매 페이지로 이동)</h4>
+                    <div style="display: flex; gap: 15px; margin-top: 15px; justify-content: flex-start; overflow-x: auto; padding-bottom: 10px;">
+                        ${bookList}
+                    </div>
+                </div>
+            `;
+        }
+        function createStrategyCard(score, title, strategy, books) {
+            return `
+                <div style="border: 1px solid #ddd; padding: 20px; border-radius: 15px; width: 30%; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h3 style="color: #0078D7;">${score}</h3>
+                    <p style="font-weight: bold; margin-bottom: 10px;">${title}</p>
+                    <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px;">${strategy}</p>
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; font-size: 0.85rem;">
+                        <strong>📚 추천 교재:</strong><br>${books}
+                    </div>
+                </div>
+            `;
+        }
+        function createStrategyCard(score, title, strategy, books) {
+            return `
+                <div class="strategy-card" onclick="showStrategyDetail('${score}')" 
+                    style="cursor: pointer; border: 1px solid #ddd; padding: 20px; border-radius: 15px; width: 30%; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s;">
+                    <h3 style="color: #0078D7;">${score}</h3>
+                    <p style="font-weight: bold; margin-bottom: 10px;">${title}</p>
+                    <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px;">${strategy}</p>
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; font-size: 0.85rem;">
+                        <strong>📚 클릭해서 상세 전략 보기</strong>
+                    </div>
+                </div>
+            `;
+        }
+        // 1035번째 줄부터 시작되는 함수입니다.
+        function startQuiz(type) {
+            if (typeof stopAudio === 'function') stopAudio();
+            currentTypeLabel = type === 'LC' ? "[LC] 오늘의 추천" : "[RC] 오늘의 추천";
+
+            const pool = (type === 'LC') ? dbLC : dbRC_All;
+            currentActiveQuiz = getDailyQuestions(pool, 5);
+            currentQuestionIndex = 0;
+
+            // 문제를 새로 불러온 후 화면을 그려줍니다.
+            renderQuizContent(type);
+        }
+
+        // 🔄 [문제 새로 섞기] 버튼 전용 실시간 완전 무작위 셔플 함수
+        function startRandomQuiz(type) {
+            if (typeof stopAudio === 'function') stopAudio();
+            currentTypeLabel = type === 'LC' ? "[LC] 실시간 무작위" : "[RC] 실시간 무작위";
+
+            const pool = (type === 'LC') ? dbLC : dbRC_All;
+
+            // 자정 조건 없이 배열을 완전히 무작위로 뒤섞음
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+            currentActiveQuiz = shuffled.slice(0, 5);
+            currentQuestionIndex = 0;
+
+            // 문제를 새로 섞은 후 화면을 그려줍니다.
+            renderQuizContent(type);
+        }
+
+        // 🎨 오늘의 추천과 문제 섞기 모두가 공통으로 사용하는 화면 렌더링 함수
+        function renderQuizContent(type) {
+            const dynamicZone = document.getElementById('quiz-dynamic-zone');
+            let quizHTML = `<div class="quiz-container">`;
+
+            // 🌟 [2번 문제 해결] 채점 완료 후 스크롤이 타고 올라갈 타겟 지점(앵커) 생성
+            quizHTML += `<div id="quiz-top-anchor"></div>`;
+
+            // LC일 경우 오디오 플레이어 추가
+            if (type === 'LC') {
+                quizHTML += `
+                        <div class="lc-audio-player-card">
+                            <button class="audio-ctrl-btn" id="play-pause-btn" onclick="toggleAudio()">▶</button>
+                            <div class="player-info-track">
+                                <div class="player-title-text">TOEIC LISTENING ACTUAL TEST SECTION</div>
+                                <div class="progress-timeline-container">
+                                    <span class="time-stamp-lbl" id="current-time-lbl">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            }
+
+            // 5문항 조립 시작
+            currentActiveQuiz.forEach((item, index) => {
+                // 파트 정보 자동 감지 및 추출
+                let detectedPart = type === 'LC' ? 'Part 1' : 'Part 5';
+                if (item.q && item.q.includes('Part')) {
+                    const match = item.q.match(/(Part\s*\d+)/i);
+                    if (match) { detectedPart = match[1]; }
+                }
+                const currentPart = item.part || detectedPart;
+                const partBadgeText = `[${type}] ${currentPart}`;
+
+                // 문제 텍스트에서 중복되는 파트 글자 정제
+                let cleanQuestion = item.q || '';
+                cleanQuestion = cleanQuestion.replace(/^Part\s*\d+\s*:\s*/i, '');
+
+                quizHTML += `
+                        <div class="quiz-item" id="quiz-card-${index}">
+                            <span class="quiz-badge ${type === 'LC' ? 'badge-lc' : 'badge-rc'}">${partBadgeText}</span>
+                            <div class="quiz-question">${index + 1}. ${cleanQuestion}</div>
+                            <div class="options-group">
+                                <label class="option-label"><input type="radio" name="q-${index}" value="A"> ${item.options[0]}</label>
+                                <label class="option-label"><input type="radio" name="q-${index}" value="B"> ${item.options[1]}</label>
+                                <label class="option-label"><input type="radio" name="q-${index}" value="C"> ${item.options[2]}</label>
+                                <label class="option-label"><input type="radio" name="q-${index}" value="D"> ${item.options[3]}</label>
+                            </div>
+                            <div class="explanation-box" id="explain-box-${index}" style="display:none; margin-top:15px; padding:15px; background:#f8f9fa; border-radius:6px; border-left:4px solid var(--main-purple);"></div>
+                        </div>
+                    `;
+            });
+
+            quizHTML += `
+                    <button class="btn-action-quiz btn-submit" id="btn-quiz-submit" onclick="gradeQuiz()" style="margin-top:20px; width:100%;">
+                        제출하고 채점하기
+                    </button>
+                </div>`;
+
+            dynamicZone.innerHTML = quizHTML;
+
+            // 문제를 띄우자마자 문제 상단으로 부드럽게 화면 이동
+            document.getElementById('quiz-top-anchor').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 📝 [1번 & 2번 문제 통합 해결] 채점 및 풍부한 해설 출력 함수
+        function gradeQuiz() {
+            let score = 0;
+
+            currentActiveQuiz.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q-${index}"]:checked`);
+                const explainBox = document.getElementById(`explain-box-${index}`);
+
+                if (!explainBox) return;
+                explainBox.style.display = 'block';
+
+                let statsHTML = '';
+                if (item.stats) {
+                    statsHTML = `
+                        <div style="margin: 15px 0; border: 1px solid #ddd; padding: 10px; border-radius: 8px;">
+                            <div style="font-weight: bold; font-size: 13px; margin-bottom: 5px;">📊 학습자 선택 비율</div>
+                            <div style="display: flex; justify-content: space-around;">
+                                ${['A', 'B', 'C', 'D'].map(opt => `<div><strong>${opt}</strong>: ${item.stats[opt] || 0}%</div>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 1163줄 근처를 아래 코드로 덮어씌우세요
+                let feedbackHTML = `
+                    <div class="exp-title" style="font-weight:bold; margin-top:10px; color:#333;">📝 상세 해설</div>
+                    <div class="exp-text-content" style="margin-bottom:12px; color:#555; line-height:1.5;">${item.explanation || '해설 준비 중입니다.'}</div>
+                `;
+
+// 🌟 여기서 item.stats를 item.rates로 변경했습니다!
+                if (item.rates && Array.isArray(item.rates)) {
+                    feedbackHTML += `
+                        <div style="margin: 15px 0; border: 1px solid #ddd; padding: 10px; border-radius: 8px; background: #fafafa;">
+                            <div style="font-weight: bold; font-size: 13px; margin-bottom: 5px;">📊 보기 선택 비율</div>
+                            <div style="display: flex; justify-content: space-around;">
+                                ${['A', 'B', 'C', 'D'].map((opt, i) => `<div><strong>${opt}</strong>: ${item.rates[i] || 0}%</div>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                feedbackHTML += `<div class="exp-title" style="font-weight:bold; color:var(--main-purple); margin-top:10px;">💡 필수 어휘</div><div style="margin-bottom:12px;">`;
+
+                if (item.vocab && item.vocab.length > 0) {
+                    item.vocab.forEach(v => {
+                        feedbackHTML += `<div class="vocab-item-line" style="margin-bottom:4px;"><strong>${v.w}</strong> : ${v.m}</div>`;
+                    });
+                } else {
+                    feedbackHTML += `<div style="color:#888; font-size:13px;">지정된 필수 어휘가 없습니다.</div>`;
+                }
+                feedbackHTML += `</div>`;
+
+                // 난이도 별점 처리
+                const starsCount = item.stars || 1;
+                feedbackHTML += `
+                     <div class="difficulty-stars" style="margin-top:10px; color:#ffc107; font-size:13px; font-weight:bold;">
+                            난이도: ${'★'.repeat(starsCount)}${'☆'.repeat(5 - starsCount)}
+                        </div>
+                    `;
+
+                // 실제 정답 키 확인 (ans, answer, Answer 모두 호환)
+                const realAnswer = item.ans || item.answer || item.Answer;
+
+                if (selected && selected.value === realAnswer) {
+                    score++;
+                    explainBox.innerHTML = `
+                            <div style="color:var(--correct-green); font-weight:bold; font-size:16px; margin-bottom:8px;">✅ 정답입니다!</div>
+                            ${feedbackHTML}
+                        `;
+                } else {
+                    const wrongText = selected ? selected.value : '미선택';
+                    explainBox.innerHTML = `
+                            <div style="color:var(--wrong-red); font-weight:bold; font-size:16px; margin-bottom:8px;">❌ 오답입니다. (선택: ${wrongText} / 정답: ${realAnswer})</div>
+                            ${feedbackHTML}
+                        `;
+                }
+            });
+
+            // 🌟 [2번 해결] 어떤 방식으로 문제를 풀었든 무조건 문제 최상단으로 부드럽게 스크롤을 올려줌
+           const anchor = document.getElementById('quiz-top-anchor') || document.querySelector('.quiz-container') || document.body;
+            anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (anchor) {
+                anchor.scrollIntoView({ behavior: 'smooth' });
+            }
+
+           // 1226줄의 기존 alert 코드를 지우고 이 자리에 그대로 붙여넣으세요.
+            const scoreMessage = `
+                <div id="custom-alert-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 10000;">
+                    <div style="background: white; padding: 30px; border-radius: 16px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); min-width: 280px; max-width: 90%; animation: popUp 0.3s ease;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🎉</div>
+                        <h3 style="margin: 0 0 8px 0; font-size: 20px; color: #333; font-weight: bold;">TEST 완료</h3>
+                        <p style="margin: 0 0 20px 0; font-size: 16px; color: #666; line-height: 1.4;">
+                            수고하셨습니다!<br>
+                            총 5문제 중 <strong style="color: #6f42c1; font-size: 18px;">${score}문제를 맞혔습니다.</strong>
+                        </p>
+                        <button onclick="document.getElementById('custom-alert-overlay').remove()" style="background: #6f42c1; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; transition: background 0.2s;">
+                            확인 및 해설 보기
+                        </button>
+                    </div>
+                </div>
+                <style>
+                    @keyframes popUp {
+                        from { transform: scale(0.8); opacity: 0; }
+                        to { transform: scale(1); opacity: 1; }
+                    }
+                </style>
+            `;
+            document.body.insertAdjacentHTML('beforeend', scoreMessage);
+        }
+        function startRandomQuiz(type) {
+            if (typeof stopAudio === 'function') {
+                stopAudio();
+            }
+
+            currentTypeLabel = type;
+
+            // 1. 데이터 바구니 연결
+            let pool = [];
+            if (type === 'LC') {
+                pool = typeof dbLC !== 'undefined' ? dbLC : [];
+            } else if (type === 'RC') {
+                pool = typeof dbRC_All !== 'undefined' ? dbRC_All : [];
+            }
+
+            if (pool.length === 0) {
+                alert(`${type} 문제 데이터를 불러올 수 없습니다.`);
+                return;
+            }
+
+            // 2. 자정 조건 없이 배열을 완전히 무작위로 완전히 섞어버리는 로직
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
+            // 3. 그중 딱 5문항만 추출하여 글로벌 활성 퀴즈 변수에 할당
+            currentActiveQuiz = shuffled.slice(0, 5);
+
+            // 4. 타이틀 텍스트 갱신 ([오늘의 추천]과 차별화)
+            const titleElem = document.querySelector('.quiz-zone-title') || document.querySelector('h3[style*="margin-bottom:25px"]');
+            if (titleElem) {
+                titleElem.innerHTML = `⚡ 실시간 무작위 ${type} 5문항 셋트`;
+            }
+
+            // 5. 화면 스크롤을 퀴즈 구역으로 자연스럽게 이동
+            const dynamicZone = document.getElementById('quiz-dynamic-zone');
+            if (dynamicZone) {
+                dynamicZone.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // 6. 아까 완성한 완벽한 렌더링 로직을 그대로 타게 만들기 위해 
+            // 임시로 인덱스를 강제 세팅하고 startQuiz 내부에 있는 화면 조립 반복문을 빌려 쓰거나 호출합니다.
+            // 여기서는 화면을 새로 그려주기 위해 기존 startQuiz의 조립 로직을 호출하되, 
+            // 이미 섞인 currentActiveQuiz를 보존하기 위해 pool에서 다시 뽑지 않도록 방어 장치를 하거나, 
+            // 아래처럼 안전하게 조립 로직만 수행합니다.
+            renderCurrentRandomQuiz(type);
+        }
+
+        // 무작위로 추출된 5문제를 화면에 그려주는 전용 서브 함수
+        function renderCurrentRandomQuiz(type) {
+            const dynamicZone = document.getElementById('quiz-dynamic-zone');
+            if (!dynamicZone) return;
+
+            let quizHTML = `<div class="quiz-container">`;
+
+            if (type === 'LC') {
+                quizHTML += `
+                    <div class="lc-audio-player-card">
+                        <button class="audio-ctrl-btn" id="play-pause-btn" onclick="toggleAudio()">▶</button>
+                        <div class="player-info-track">
+                            <div class="player-title-text">TOEIC LISTENING ACTUAL TEST SECTION</div>
+                            <div class="progress-timeline-container">
+                                <span class="time-stamp-lbl" id="current-time-lbl">0:00</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            currentActiveQuiz.forEach((item, index) => {
+                // 아까 구현한 파트 자동 감지 및 텍스트 정제 로직 완벽 적용
+                let detectedPart = type === 'LC' ? 'Part 1' : 'Part 5';
+                if (item.q && item.q.includes('Part')) {
+                    const match = item.q.match(/(Part\s*\d+)/i);
+                    if (match) { detectedPart = match[1]; }
+                }
+                const currentPart = item.part || detectedPart;
+                const partBadgeText = `[${type}] ${currentPart}`;
+
+                let cleanQuestion = item.q || '';
+                cleanQuestion = cleanQuestion.replace(/^Part\s*\d+\s*:\s*/i, '');
+
+                quizHTML += `
+                    <div class="quiz-item" id="quiz-card-${index}">
+                        <span class="quiz-badge ${type === 'LC' ? 'badge-lc' : 'badge-rc'}">${partBadgeText}</span>
+                        <div class="quiz-question">${index + 1}. ${cleanQuestion}</div>
+                        <div class="options-group">
+                            <label class="option-label"><input type="radio" name="q-${index}" value="A"> ${item.options[0]}</label>
+                            <label class="option-label"><input type="radio" name="q-${index}" value="B"> ${item.options[1]}</label>
+                            <label class="option-label"><input type="radio" name="q-${index}" value="C"> ${item.options[2]}</label>
+                            <label class="option-label"><input type="radio" name="q-${index}" value="D"> ${item.options[3]}</label>
+                        </div>
+                        <div class="explanation-box" id="explain-box-${index}"></div>
+                    </div>
+                `;
+            });
+
+            quizHTML += `<button class="btn-action-quiz btn-submit" id="btn-quiz-submit" onclick="gradeQuiz()">제출하고 채점하기</button></div>`;
+            dynamicZone.innerHTML = quizHTML;
+        }
+
+        function toggleAudio() {
+            const audio = document.getElementById('toeic-audio-engine');
+            const btn = document.getElementById('play-pause-btn');
+            if (audio.paused) { audio.play(); btn.innerText = "⏸"; } else { audio.pause(); btn.innerText = "▶"; }
+        }
+        function stopAudio() {
+            const audio = document.getElementById('toeic-audio-engine');
+            if (audio) { audio.pause(); audio.currentTime = 0; const btn = document.getElementById('play-pause-btn'); if (btn) btn.innerText = "▶"; }
+        }
+        function attachAudioEvents() {
+            const audio = document.getElementById('toeic-audio-engine');
+            const progressFill = document.getElementById('audio-progress-fill');
+            audio.ontimeupdate = () => {
+                if (audio.duration) {
+                    const pct = (audio.currentTime / audio.duration) * 100;
+                    progressFill.style.width = `${pct}%`;
+                    const curS = Math.floor(audio.currentTime % 60);
+                    document.getElementById('current-time-lbl').innerText = `0:${curS < 10 ? '0' + curS : curS}`;
+                }
+            };
+        }
+        function seekAudio(e) {
+            const audio = document.getElementById('toeic-audio-engine');
+            const rect = e.currentTarget.getBoundingClientRect();
+            audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+        }
+        function openTab(evt, tabId) {
+            // 모든 내용 숨기기
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            // 모든 버튼 활성화 해제
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            // 선택한 것만 보이기
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+    </script>
+</body>
+
+</html>
